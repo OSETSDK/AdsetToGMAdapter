@@ -58,9 +58,13 @@ static inline void OSETGmReportBidResult(id ad, BUMMediaBidResult *result) {
         NSMutableDictionary *info = [NSMutableDictionary dictionary];
         // 与 OSETBaseAd 的公开字段值一致；使用字面量兼容尚未导出常量的旧 SDK。
         info[@"biddingExtra"] = @{@"mediation" : @"GroMore", @"win" : @(win)};
-        if (win && [result respondsToSelector:@selector(winnerPrice)]) {
+        if ([result respondsToSelector:@selector(winnerPrice)]) {
             NSInteger price = result.winnerPrice;
-            if (price > 0) {
+            if (win && price > 0) {
+                info[@"biddingPrice"] = @(price);
+            } else if (!win && price >= 0) {
+                // 竞败日志和广告源通知分别读取胜者价，使用同一次平台回调的值。
+                info[@"winPrice"] = @(price);
                 info[@"biddingPrice"] = @(price);
             }
         }
