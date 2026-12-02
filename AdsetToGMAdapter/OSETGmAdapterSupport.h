@@ -68,7 +68,13 @@ static inline void OSETGmReportBidResult(id ad, BUMMediaBidResult *result) {
                 info[@"biddingPrice"] = @(price);
             }
         }
-        // GroMore 仅提供失败描述，没有可直接映射的失败原因枚举，交由 SDK 使用默认原因。
+        // 平台描述用于日志，渠道通知保留标准枚举，避免将文本当作原因码。
+        if (!win) {
+            info[@"lossReason"] = @(OSETBiddingFailureReasonOther);
+            if ([result.lossDescription isKindOfClass:NSString.class] && result.lossDescription.length) {
+                info[@"rawLossReason"] = result.lossDescription;
+            }
+        }
         if (win) {
             [(id<OSETGmBiddingReporting>)ad reportBiddingWinWithInfo:info.copy];
         } else {

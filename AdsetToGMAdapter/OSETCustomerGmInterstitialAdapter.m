@@ -52,11 +52,14 @@
 }
 
 - (void)interstitialDidReceiveSuccess:(nonnull id)interstitialAd slotId:(nonnull NSString *)slotId {
+    if (interstitialAd != self.interstitialAd) return;
     [self.bridge interstitialAd:self didLoadWithExt:OSETGmLoadingExt(self.interstitialAd.eCPM)];
+    if (interstitialAd != self.interstitialAd) return;
     [self.bridge interstitialAdRenderSuccess:self];
 }
 
 - (void)interstitialLoadToFailed:(nonnull id)interstitialAd error:(nonnull NSError *)error {
+    if (interstitialAd != self.interstitialAd) return;
     if (self.showing) {
         [self.bridge interstitialAdDidShowFailed:self error:error];
     } else {
@@ -65,12 +68,15 @@
 }
 
 - (void)interstitialDidClick:(nonnull id)interstitialAd {
+    if (interstitialAd != self.interstitialAd) return;
     [self.bridge interstitialAdDidClick:self];
 }
 -(void)interstitialExposured:(id)interstitialAd{
+    if (interstitialAd != self.interstitialAd) return;
     [self.bridge interstitialAdDidVisible:self];
 }
 - (void)interstitialDidClose:(nonnull id)interstitialAd {
+    if (interstitialAd != self.interstitialAd) return;
     [self.bridge interstitialAdDidClose:self];
 }
 - (void)didReceiveBidResult:(BUMMediaBidResult *)result {

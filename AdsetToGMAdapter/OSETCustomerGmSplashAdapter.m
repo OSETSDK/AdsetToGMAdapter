@@ -68,12 +68,14 @@
 }
 #pragma mark OSETSplashAdDelegate
 - (void)splashDidReceiveSuccess:(nonnull id)splashAd slotId:(nonnull NSString *)slotId {
+    if (splashAd != self.splashAd) return;
     if (self.dismissed || self.finished) { return; }
     // 加载广告成功
     NSInteger price = self.splashAd.eCPM;
     [self.bridge splashAd:self didLoadWithExt:OSETGmLoadingExt(price)];
 }
 - (void)splashLoadToFailed:(nonnull id)splashAd error:(nonnull NSError *)error {
+    if (splashAd != self.splashAd) return;
     if (self.dismissed || self.finished) { return; }
     self.finished = YES;
     if (self.showing) {
@@ -84,23 +86,28 @@
 }
 
 - (void)splashDidClick:(nonnull id)splashAd {
+    if (splashAd != self.splashAd) return;
     if (self.dismissed || self.finished) { return; }
     [self.bridge splashAdDidClick:self];
 }
 /// 开屏将要关闭
 - (void)splashWillClose:(id)splashAd{
+    if (splashAd != self.splashAd) return;
 }
 - (void)splashDidClose:(nonnull id)splashAd {
+    if (splashAd != self.splashAd) return;
     if (self.dismissed || self.finished) { return; }
     self.finished = YES;
     [self.bridge splashAdDidClose:self];
 }
 - (void)splashAdExposured:(id)splashAd{
+    if (splashAd != self.splashAd) return;
     if (self.dismissed || self.finished || !self.showing || self.visible) { return; }
     self.visible = YES;
     [self.bridge splashAdWillVisible:self];
 }
 - (void)splashAdExposuredToFailed:(id)splashAd error:(NSError *)error {
+    if (splashAd != self.splashAd) return;
     if (self.dismissed || self.finished) { return; }
     self.finished = YES;
     [self.bridge splashAdDidShowFailed:self error:error];

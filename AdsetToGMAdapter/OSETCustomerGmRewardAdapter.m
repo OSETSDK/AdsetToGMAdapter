@@ -49,11 +49,14 @@
     OSETGmReportBidResult(self.rewardVideoAd, result);
 }
 - (void)rewardVideoDidReceiveSuccess:(nonnull id)rewardVideoAd slotId:(nonnull NSString *)slotId {
+    if (rewardVideoAd != self.rewardVideoAd) return;
     [self.bridge rewardedVideoAd:self didLoadWithExt:OSETGmLoadingExt(self.rewardVideoAd.eCPM)];
+    if (rewardVideoAd != self.rewardVideoAd) return;
     [self.bridge rewardedVideoAdVideoDidLoad:self];
 }
 
 - (void)rewardVideoLoadToFailed:(nonnull id)rewardVideoAd error:(nonnull NSError *)error {
+    if (rewardVideoAd != self.rewardVideoAd) return;
     if (self.showing) {
         [self.bridge rewardedVideoAdDidShowFailed:self error:error];
     } else {
@@ -62,23 +65,28 @@
 }
 
 - (void)rewardVideoDidClick:(nonnull id)rewardVideoAd {
+    if (rewardVideoAd != self.rewardVideoAd) return;
     [self.bridge rewardedVideoAdDidClick:self];
 }
 
 - (void)rewardVideoDidClose:(OSETRewardVideoAd *)rewardVideoAd checkString:(NSString *)checkString {
+    if (rewardVideoAd != self.rewardVideoAd) return;
     [self.bridge rewardedVideoAdDidClose:self];
 }
 //激励视频播放结束
 - (void)rewardVideoPlayEnd:(OSETRewardVideoAd *)rewardVideoAd checkString:(NSString *)checkString {
+    if (rewardVideoAd != self.rewardVideoAd) return;
     [self.bridge rewardedVideoAd:self didPlayFinishWithError:nil];
 }
 
 //激励视频开始播放
 - (void)rewardVideoPlayStart:(OSETRewardVideoAd *)rewardVideoAd checkString:(NSString *)checkString {
+    if (rewardVideoAd != self.rewardVideoAd) return;
     [self.bridge rewardedVideoAdDidVisible:self];
 }
 //激励视频奖励
 - (void)rewardVideoOnReward:(OSETRewardVideoAd *)rewardVideoAd checkString:(NSString *)checkString {
+    if (rewardVideoAd != self.rewardVideoAd) return;
     [self.bridge rewardedVideoAd:self didServerRewardSuccessWithInfo:^(BUMAdapterRewardAdInfo * _Nonnull info) {
         info.rewardName = @"";
         info.rewardAmount = 0;
@@ -88,6 +96,7 @@
 
 //激励视频播放出错
 - (void)rewardVideoPlayError:(id)rewardVideoAd error:(NSError *)error{
+    if (rewardVideoAd != self.rewardVideoAd) return;
     [self.bridge rewardedVideoAd:self didPlayFinishWithError:error];
 }
 - (void)didClick {
