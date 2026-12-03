@@ -92,6 +92,11 @@
     renderer.delegate = self;
     creator.viewController = self.viewController ?: self.bridge.viewControllerForPresentingModalView;
     BUMMediatedNativeAd *ad = [BUMMediatedNativeAd new];
+    if (!ad) {
+        [creator invalidate];
+        [self failLoad:[self adapterError:@"聚合平台未创建自渲染广告对象"]];
+        return;
+    }
     ad.data = material;
     ad.viewCreator = creator;
     ad.view = [UIView new];
