@@ -1,5 +1,9 @@
 #import "OSETCustomerGmNativeAdViewCreator.h"
+#if __has_include(<OSETSDK/OSETMediaView.h>)
+#import <OSETSDK/OSETMediaView.h>
+#else
 #import <Adset/OSETMediaView.h>
+#endif
 
 @interface OSETGmNativeMediaContainer : UIView
 @property (nonatomic, strong) UIView *contentView;

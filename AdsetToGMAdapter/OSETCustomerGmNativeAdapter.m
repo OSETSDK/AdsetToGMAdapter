@@ -89,10 +89,6 @@
     }
     OSETNativeAdRenderer *renderer = [self newNativeRenderer];
     OSETCustomerGmNativeAdViewCreator *creator = [[OSETCustomerGmNativeAdViewCreator alloc] initWithDataObject:data loadedAd:loadedAd renderer:renderer muted:self.nativeVideoMuted];
-    if (data.isVideoAd && ![renderer.mediaView isKindOfClass:UIView.class]) {
-        [creator invalidate];
-        [self failLoad:[self adapterError:@"视频广告未提供可用的媒体视图"]]; return;
-    }
     renderer.delegate = self;
     creator.viewController = self.viewController ?: self.bridge.viewControllerForPresentingModalView;
     BUMMediatedNativeAd *ad = [BUMMediatedNativeAd new];
@@ -196,21 +192,36 @@
 - (void)nativeExpressAdFailedToLoad:(id)ad error:(NSError *)error {
     if (!self.selfRendering && ad == self.nativeAd) { [self failLoad:error]; }
 }
-- (void)nativeExpressAdRenderSuccess:(id)view {}
-- (void)nativeExpressAdFailedToRender:(id)view {
-    [self.bridge nativeAd:self renderFailWithExpressView:view andError:[self adapterError:@"信息流渲染失败"]];
-}
-- (void)nativeExpressAdDidClick:(id)view { [self.bridge nativeAd:self didClickWithMediatedNativeAd:view]; }
-- (void)nativeExpressAdDidClose:(id)view { [self.bridge nativeAd:self didCloseWithExpressView:view closeReasons:@[]]; }
-- (void)nativeExpressAdDidExposured:(id)value {
-    NSArray *views = self.expressViews;
-    if (!views.count || ![value isKindOfClass:UIView.class]) { return; }
-    for (UIView *view = value; view; view = view.superview) {
-        NSUInteger index = [views indexOfObjectIdenticalTo:view];
-        if (index != NSNotFound) { [self.bridge nativeAd:self didVisibleWithMediatedNativeAd:views[index]]; return; }
+- (OSETBaseView *)currentExpressViewForCallback:(id)value {
+    if (self.selfRendering || ![value isKindOfClass:UIView.class]) return nil;
+    for (UIView *view=value;view;view=view.superview) {
+        if (![view isKindOfClass:OSETBaseView.class]) continue;
+        NSUInteger index=[self.expressViews indexOfObjectIdenticalTo:(OSETBaseView *)view];
+        if (index!=NSNotFound) return self.expressViews[index];
     }
+    return nil;
 }
-- (void)renderForExpressAdView:(UIView *)view { [self.bridge nativeAd:self renderSuccessWithExpressView:view]; }
+- (void)nativeExpressAdRenderSuccess:(id)view {}
+- (void)nativeExpressAdFailedToRender:(id)value {
+    OSETBaseView *view=[self currentExpressViewForCallback:value];
+    if (view) [self.bridge nativeAd:self renderFailWithExpressView:view andError:[self adapterError:@"信息流渲染失败"]];
+}
+- (void)nativeExpressAdDidClick:(id)value {
+    OSETBaseView *view=[self currentExpressViewForCallback:value];
+    if (view) [self.bridge nativeAd:self didClickWithMediatedNativeAd:view];
+}
+- (void)nativeExpressAdDidClose:(id)value {
+    OSETBaseView *view=[self currentExpressViewForCallback:value];
+    if (view) [self.bridge nativeAd:self didCloseWithExpressView:view closeReasons:@[]];
+}
+- (void)nativeExpressAdDidExposured:(id)value {
+    OSETBaseView *view=[self currentExpressViewForCallback:value];
+    if (view) [self.bridge nativeAd:self didVisibleWithMediatedNativeAd:view];
+}
+- (void)renderForExpressAdView:(UIView *)value {
+    OSETBaseView *view=[self currentExpressViewForCallback:value];
+    if (view) [self.bridge nativeAd:self renderSuccessWithExpressView:view];
+}
 - (void)setRootViewController:(UIViewController *)vc forExpressAdView:(UIView *)view {
     self.viewController = vc; self.nativeAd.viewController = vc;
 }

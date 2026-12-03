@@ -2,7 +2,11 @@
 #define OSETGmAdapterSupport_h
 
 #import <BUAdSDK/BUAdSDK.h>
+#if __has_include(<OSETSDK/OSETSDK.h>)
+#import <OSETSDK/OSETSDK.h>
+#else
 #import <Adset/OSETSDK.h>
+#endif
 #import <dispatch/dispatch.h>
 
 static inline UIWindow *OSETGmForegroundWindow(void) {
