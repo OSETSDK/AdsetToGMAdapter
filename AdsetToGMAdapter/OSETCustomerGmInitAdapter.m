@@ -7,11 +7,7 @@
 //
 
 #import "OSETCustomerGmInitAdapter.h"
-#if __has_include(<OSETSDK/OSETSDK.h>)
 #import <OSETSDK/OSETSDK.h>
-#else
-#import <Adset/OSETSDK.h>
-#endif
 @interface OSETCustomerGmInitAdapter ()
 /** 最近一次初始化的完成结果，供 GroMore 查询。 */
 @property (atomic, assign) BOOL initializationSucceeded;
