@@ -161,22 +161,25 @@
     OSETCustomerGmNativeAdViewCreator *creator = [self creatorForRenderer:renderer];
     if (creator && !creator.invalidated && creator.registered) { [self.bridge nativeAd:self didDismissFullScreenModalWithMediatedNativeAd:creator.dataObject]; }
 }
-- (void)OSETNativeAdRendererPlayStart:(OSETNativeAdRenderer *)renderer {
-    [self reportVideoState:BUPlayerStatePlaying renderer:renderer];
-}
-- (void)OSETNativeAdRendererPlayError:(OSETNativeAdRenderer *)renderer error:(NSError *)error {
-    [self reportVideoState:BUPlayerStateFailed renderer:renderer];
-}
-- (void)OSETNativeAdRendererPlayComplete:(OSETNativeAdRenderer *)renderer {
+- (void)OSETNativeAdRenderer:(OSETNativeAdRenderer *)renderer videoEvent:(OSETChannelVideoEvent)event duration:(int64_t)duration position:(int64_t)position error:(NSError *)error {
     OSETCustomerGmNativeAdViewCreator *creator = [self creatorForRenderer:renderer];
-    if (creator && !creator.invalidated && creator.registered) {
-        [self.bridge nativeAd:self videoDidPlayFinish:creator.dataObject];
-    }
-}
-- (void)reportVideoState:(BUPlayerPlayState)state renderer:(OSETNativeAdRenderer *)renderer {
-    OSETCustomerGmNativeAdViewCreator *creator = [self creatorForRenderer:renderer];
-    if (creator && !creator.invalidated && creator.registered) {
-        [self.bridge nativeAd:self videoStateDidChangedWithState:state andNativeAd:creator.dataObject];
+    if (!creator || creator.invalidated || !creator.registered) return;
+    switch (event) {
+        case OSETChannelVideoEventStart:
+        case OSETChannelVideoEventResume:
+            [self.bridge nativeAd:self videoStateDidChangedWithState:BUPlayerStatePlaying andNativeAd:creator.dataObject];
+            break;
+        case OSETChannelVideoEventPause:
+            [self.bridge nativeAd:self videoStateDidChangedWithState:BUPlayerStatePause andNativeAd:creator.dataObject];
+            break;
+        case OSETChannelVideoEventError:
+            [self.bridge nativeAd:self videoStateDidChangedWithState:BUPlayerStateFailed andNativeAd:creator.dataObject];
+            break;
+        case OSETChannelVideoEventComplete:
+            [self.bridge nativeAd:self videoDidPlayFinish:creator.dataObject];
+            break;
+        case OSETChannelVideoEventProgress:
+            break;
     }
 }
 
